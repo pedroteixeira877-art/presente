@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Presente pra você 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --rose: #C8446A;
+    --rose-light: #F7D6E0;
+    --rose-dark: #8B2D49;
+    --cream: #FDF8F3;
+    --text: #2C1A1A;
+    --muted: #8A6B6B;
+  }
+  html, body {
+    height: 100%;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1.25rem 2rem;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 20% 10%, #F7D6E0 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 90%, #F2E8DC 0%, transparent 55%);
+  }
+  .screen { display: none; width: 100%; max-width: 420px; flex-direction: column; align-items: center; }
+  .screen.active { display: flex; }
+
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header .tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+    border: 1px solid var(--rose-light);
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 1rem;
+    background: white;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .header p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+  .card {
+    background: white;
+    border: 1px solid rgba(200,68,106,0.12);
+    border-radius: 20px;
+    padding: 1.5rem 1rem 1.25rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    -webkit-user-select: none;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s;
+  }
+  .card:active { transform: scale(0.93); background: #FFF5F8; }
+  .card .emoji { font-size: 42px; line-height: 1; }
+  .card .name { font-size: 13px; font-weight: 400; color: var(--text); text-align: center; line-height: 1.3; }
+
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 0.5rem; }
+
+  #screen-reveal { gap: 1.5rem; animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal-card {
+    background: white;
+    border: 1px solid rgba(200,68,106,0.15);
+    border-radius: 28px;
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    text-align: center;
+  }
+
+  .tube-wrap {
+    animation: pop 0.5s cubic-bezier(.34,1.56,.64,1) 0.15s both;
+  }
+  @keyframes pop {
+    from { transform: scale(0.3); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  .reveal-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--rose-dark);
+    line-height: 1.2;
+  }
+  .reveal-card .msg { font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .divider { width: 40px; height: 1px; background: var(--rose-light); }
+
+  .btn-again {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid rgba(200,68,106,0.3);
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--rose);
+    cursor: pointer;
+  }
+  .btn-again:active { background: var(--rose-light); transform: scale(0.96); }
+
+  .floating-hearts {
+    position: fixed;
+    pointer-events: none;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    z-index: 10;
+  }
+  .fh {
+    position: absolute;
+    animation: floatUp 1.8s ease-out forwards;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translateY(0) scale(0.8); }
+    80%  { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(-60vh) scale(1.1) rotate(12deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="floating-hearts" id="hearts"></div>
+
+<!-- TELA 1 -->
+<div class="screen active" id="screen-choose">
+  <div class="header">
+    <div class="tag">Dia dos Namorados 💕</div>
+    <h1>Qual presente<br>você mais quer?</h1>
+    <p>Escolha um presente especial<br>que eu tenho pra você</p>
+  </div>
+
+  <div class="grid">
+    <div class="card" onclick="reveal()">
+      <div class="emoji">🎂</div>
+      <div class="name">Bolo da Fabiane</div>
+    </div>
+    <div class="card" onclick="reveal()">
+      <div class="emoji">💐</div>
+      <div class="name">Buquê</div>
+    </div>
+    <div class="card" onclick="reveal()">
+      <div class="emoji">💧</div>
+      <div class="name">Gel lubrificante</div>
+    </div>
+    <div class="card" onclick="reveal()">
+      <div class="emoji">☕</div>
+      <div class="name">Caneca de cerâmica</div>
+    </div>
+  </div>
+
+  <p class="hint">Toque em qualquer presente ☝️</p>
+</div>
+
+<!-- TELA 2 -->
+<div class="screen" id="screen-reveal">
+  <div class="reveal-card">
+
+    <!-- Tubinho de pomada desenhado em SVG -->
+    <div class="tube-wrap">
+      <svg width="100" height="130" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <!-- Tampa -->
+        <rect x="36" y="2" width="28" height="18" rx="5" fill="#A0522D"/>
+        <rect x="40" y="6" width="20" height="10" rx="3" fill="#C8856A"/>
+        <!-- Pescoço -->
+        <rect x="42" y="18" width="16" height="8" rx="2" fill="#D2A679"/>
+        <!-- Corpo do tubo -->
+        <rect x="20" y="26" width="60" height="88" rx="12" fill="#FDE8D0"/>
+        <!-- Faixa decorativa topo -->
+        <rect x="20" y="26" width="60" height="18" rx="0" fill="#E8A87C"/>
+        <rect x="20" y="26" width="60" height="18" rx="0" fill="none"/>
+        <!-- Cantos arredondados na faixa -->
+        <path d="M20,26 Q20,26 32,26 L68,26 Q80,26 80,26 L80,44 L20,44 Z" fill="#E8A87C"/>
+        <!-- Texto KY no corpo -->
+        <text x="50" y="80" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#C8446A">KY</text>
+        <text x="50" y="100" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#8A6B6B">gel lubrificante</text>
+        <!-- Reflexo lateral -->
+        <rect x="24" y="48" width="6" height="50" rx="3" fill="rgba(255,255,255,0.4)"/>
+        <!-- Base dobrada do tubo -->
+        <rect x="22" y="108" width="56" height="10" rx="4" fill="#D2B48C"/>
+        <rect x="28" y="112" width="44" height="4" rx="2" fill="#C4A882"/>
+      </svg>
+    </div>
+
+    <h2>Gel Lubrificante! 😈</h2>
+    <div class="divider"></div>
+    <p class="msg">
+      Boa escolha, amor —<br>
+      parece que teremos uma noite especial. 🌙
+    </p>
+  </div>
+
+  <button class="btn-again" onclick="restart()">↺ Tentar de novo</button>
+</div>
+
+<script>
+  function reveal() {
+    document.getElementById('screen-choose').classList.remove('active');
+    document.getElementById('screen-reveal').classList.add('active');
+    launchHearts();
+  }
+  function restart() {
+    document.getElementById('screen-reveal').classList.remove('active');
+    document.getElementById('screen-choose').classList.add('active');
+  }
+  function launchHearts() {
+    const c = document.getElementById('hearts');
+    c.innerHTML = '';
+    const emojis = ['❤️','💕','💖','🌹','✨','💋'];
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('div');
+      el.className = 'fh';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (Math.random() * 90 + 5) + '%';
+      el.style.bottom = (Math.random() * 10) + '%';
+      el.style.animationDelay = (Math.random() * 0.8) + 's';
+      el.style.fontSize = (16 + Math.random() * 20) + 'px';
+      c.appendChild(el);
+    }
+    setTimeout(() => c.innerHTML = '', 2500);
+  }
+</script>
+</body>
+</html>
